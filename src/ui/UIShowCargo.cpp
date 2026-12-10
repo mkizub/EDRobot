@@ -46,7 +46,6 @@ public:
     wl::label lbl_cargo;
     wl::textbox txt_sh_count;
     wl::textbox txt_fc_count;
-    wl::textbox txt_dp_count;
 };
 
 class NewCargoCtrl : public BaseCargoCtrl {
@@ -64,7 +63,7 @@ public:
     wl::cargobox dl;
     wl::svg_button btn_add;
     wl::svg_button btn_fc_save;
-    wl::svg_button btn_dp_save;
+    wl::svg_button btn_fc_load;
 };
 
 
@@ -202,6 +201,7 @@ void UIShowCargo::on_cargo_load() {
                                   st::cmdr.name, st::cmdr.fleetCarrierId);
         return;
     }
+    js::value jv_cargo = jv["cargo"];
     for (auto [nameId,count] : jv["cargo"].key_value()) {
         Commodity* c = Cfg.getCommodityById(nameId);
         if (!c) {
@@ -209,6 +209,12 @@ void UIShowCargo::on_cargo_load() {
             continue;
         }
         c->fc.count = count.as_int();
+    }
+    for (auto c : Cfg.getAllKnownCommodities()) {
+        if (c->fc.count <= 0)
+            continue;
+        if (!jv_cargo.as_object().contains(c->nameId))
+            c->fc.count = 0;
     }
     initControls();
     if (new_control)
@@ -271,9 +277,6 @@ void FullCargoCtrl::create() {
     txt_fc_count.create(ui->hwnd(), ui->nextID(), wl::textbox::type::NORMAL, {200, 0}, 80, 24);
     txt_fc_count.style.set_style(TRUE, ES_RIGHT);
     txt_fc_count.style.set_style(TRUE, WS_TABSTOP);
-    txt_dp_count.create(ui->hwnd(), ui->nextID(), wl::textbox::type::NORMAL, {280, 0}, 80, 24);
-    txt_dp_count.style.set_style(TRUE, ES_RIGHT);
-    txt_dp_count.style.set_style(TRUE, WS_TABSTOP);
     if (commodity->ship.count) {
         sh_text = std::format(L"{:d}", commodity->ship.count);
         txt_sh_count.set_text(sh_text.c_str());
@@ -285,7 +288,6 @@ void FullCargoCtrl::create() {
     ui->font.set_on(lbl_cargo);
     ui->font.set_on(txt_sh_count);
     ui->font.set_on(txt_fc_count);
-    ui->font.set_on(txt_dp_count);
 }
 
 void FullCargoCtrl::layout(UILayout& lo) {
@@ -293,10 +295,9 @@ void FullCargoCtrl::layout(UILayout& lo) {
         lo.font->set_on(lbl_cargo);
         lo.font->set_on(txt_sh_count);
         lo.font->set_on(txt_fc_count);
-        lo.font->set_on(txt_dp_count);
     }
-    int w_txt = lo.txt6w;
-    int w_lbl = lo.width - 3*lo.txt6w - 3*lo.hgap;
+    int w_txt = 3*lo.vrow;
+    int w_lbl = lo.width - 2*w_txt - 2*lo.hgap;
     if (w_lbl > lo.txt50w)
         w_lbl = lo.txt50w;
     else if (w_lbl < lo.txt20w)
@@ -307,17 +308,12 @@ void FullCargoCtrl::layout(UILayout& lo) {
     lo.wpi = DeferWindowPos(lo.wpi, txt_sh_count.hwnd(), nullptr, x, lo.top, w_txt, lo.vrow, SWP_NOZORDER);
     x += w_txt + lo.hgap;
     lo.wpi = DeferWindowPos(lo.wpi, txt_fc_count.hwnd(), nullptr, x, lo.top, w_txt, lo.vrow, SWP_NOZORDER);
-    x += w_txt + lo.hgap;
-    lo.wpi = DeferWindowPos(lo.wpi, txt_dp_count.hwnd(), nullptr, x, lo.top, w_txt, lo.vrow, SWP_NOZORDER);
     lo.top += lo.vrow + lo.vgap;
 }
 
 void FullCargoCtrl::on_ctrl_edit(HWND changed, WORD msg) {
     if (changed == txt_fc_count.hwnd()) {
         fc_text = txt_fc_count.get_text();
-    }
-    if (changed == txt_dp_count.hwnd()) {
-        fc_text = txt_dp_count.get_text();
     }
 }
 
@@ -393,8 +389,8 @@ void NewCargoCtrl::create() {
     btn_add.set_enabled(false);
     btn_fc_save.create(ui->hwnd(), ui->nextID(), "icon-save", LO_ICN_S, {220, 0}, {20,20});
     btn_fc_save.set_enabled(false);
-    btn_dp_save.create(ui->hwnd(), ui->nextID(), "icon-save", LO_ICN_S, {280, 0}, {20,20});
-    btn_dp_save.set_enabled(false);
+    btn_fc_load.create(ui->hwnd(), ui->nextID(), "task-repeat", LO_ICN_S, {280, 0}, {20,20});
+    btn_fc_load.set_enabled(st::cmdr.fleetCarrierId != 0);
 
     ui->font.set_on(dl);
     ui->font.set_on(btn_add);
@@ -407,8 +403,8 @@ void NewCargoCtrl::layout(UILayout& lo) {
     }
     btn_add.set_icon_size(lo.icsz);
 
-    int w_txt = lo.txt6w;
-    int w_lbl = lo.width - 3*w_txt - 3*lo.hgap;
+    int w_txt = 3*lo.vrow;
+    int w_lbl = lo.width - 2*w_txt - 2*lo.hgap;
     if (w_lbl > lo.txt50w)
         w_lbl = lo.txt50w;
     else if (w_lbl < lo.txt20w)
@@ -418,8 +414,7 @@ void NewCargoCtrl::layout(UILayout& lo) {
     x += w_lbl + w_txt + 2*lo.hgap;
     lo.wpi = DeferWindowPos(lo.wpi, btn_add.hwnd(), nullptr, x, lo.top, lo.vrow, lo.vrow, SWP_NOZORDER);
     lo.wpi = DeferWindowPos(lo.wpi, btn_fc_save.hwnd(), nullptr, x+lo.vrow, lo.top, lo.vrow, lo.vrow, SWP_NOZORDER);
-    x += w_txt + lo.hgap;
-    lo.wpi = DeferWindowPos(lo.wpi, btn_dp_save.hwnd(), nullptr, x+lo.vrow, lo.top, lo.vrow, lo.vrow, SWP_NOZORDER);
+    lo.wpi = DeferWindowPos(lo.wpi, btn_fc_load.hwnd(), nullptr, x+2*lo.vrow, lo.top, lo.vrow, lo.vrow, SWP_NOZORDER);
     lo.top += lo.vrow + lo.xgap;
 }
 
@@ -435,6 +430,9 @@ void NewCargoCtrl::on_ctrl_edit(HWND changed, WORD msg) {
     }
     if (changed == btn_fc_save.hwnd() && msg == BN_CLICKED) {
         ui->on_cargo_save();
+    }
+    if (changed == btn_fc_load.hwnd() && msg == BN_CLICKED) {
+        ui->on_cargo_load();
     }
 
     if (changed != dl.hwnd())

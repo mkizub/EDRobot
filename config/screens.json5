@@ -442,9 +442,10 @@
   {
     name: 'scr-game-menu',
     status: { expect: "emergency" },
+    fov_size: 0.857,
     detect: [
       { name: 'logo',
-        img: 'at_main_menu_logo.png', t: [0.6, 0.8], rect:[196,74,380,220],
+        img: 'at_main_menu_logo.png', t: [0.6, 0.8], rect:[198,77,376,160],
         method:'corr', filter: [ {channel: 'gray'}, {threshold: 127} ],
       },
     ],
@@ -452,23 +453,24 @@
       { name: 'mod-main',
         detect: { black:false, rect:[169,692,385,200] },
         have: [
-          { name: 'btn-play', rect: [169,350,430,70] },
-          { name: 'btn-communication', rect: [169,426,430,42] },
-          { name: 'btn-addons', rect: [169,474,430,42] },
-          { name: 'btn-settings', rect: [169,522,430,42] },
-          { name: 'btn-help', rect: [169,570,430,42] },
-          { name: 'btn-exit', rect: [169,618,430,42] }
+          { name: 'btn-play',          rect: [169,315,430,70] },
+          { name: 'btn-communication', rect: [169,391,430,42] },
+          { name: 'btn-shop',          rect: [169,439,430,42] },
+          { name: 'btn-addons',        rect: [169,487,430,42] },
+          { name: 'btn-settings',      rect: [169,535,430,42] },
+          { name: 'btn-help',          rect: [169,583,430,42] },
+          { name: 'btn-exit',          rect: [169,631,430,42] }
         ]
       },
       { name: 'mod-pause',
         detect: { black:true, rect:[169,692,385,200] },
         have: [
-          { name: 'btn-play', rect: [169,350,430,70] },
-          { name: 'btn-communication', rect: [169,426,430,42] },
-          { name: 'btn-settings', rect: [169,474,430,42] },
-          { name: 'btn-help', rect: [169,522,430,42] },
-          { name: 'btn-buy-arx', rect: [169,570,430,42] },
-          { name: 'btn-exit', rect: [169,618,430,42] }
+          { name: 'btn-play',          rect: [169,315,430,70] },
+          { name: 'btn-communication', rect: [169,391,430,42] },
+          { name: 'btn-settings',      rect: [169,439,430,42] },
+          { name: 'btn-help',          rect: [169,487,430,42] },
+          { name: 'btn-buy-arx',       rect: [169,535,430,42] },
+          { name: 'btn-exit',          rect: [169,583,430,42] }
         ]
       },
     ]

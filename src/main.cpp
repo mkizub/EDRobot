@@ -130,6 +130,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine,
 
     spdlog::flush_every(std::chrono::seconds(3));
     spdlog::flush_on(spdlog::level::err);
+    //spdlog::flush_on(spdlog::level::debug);
     SetUnhandledExceptionFilter(UnhandledExceptionHandler);
     std::set_terminate(GlobalTerminateHandler);
 

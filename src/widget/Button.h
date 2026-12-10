@@ -14,7 +14,7 @@ namespace widget {
 struct BaseButton : public Widget {
     BaseButton(WidgetType tp, const std::string &name, Widget *parent) : Widget(tp, name, parent) {}
 
-    bool detect(DetectParams &params);
+    bool detect(DetectParams &params) override;
 
     cv::Point extendLT;
     cv::Point extendRB;

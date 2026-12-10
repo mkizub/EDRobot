@@ -108,7 +108,7 @@ bool ai::TaskRelogin::run() {
             continue;
         }
         if (ai::uiState.match("scr-menu-choise:mod-login")) {
-            status = LOGOUT;
+            status = LOGIN;
             if (isTileDisabled()) {
                 sleep(1000);
                 continue;

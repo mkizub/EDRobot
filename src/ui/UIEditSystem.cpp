@@ -158,29 +158,33 @@ void UIEditSystem::init_systems_list() {
 }
 
 void UIEditSystem::on_system_import() {
-    std::wstring wname = cb_system.get_text();
-    if (wname.empty())
-        return;
-    auto ss = gal::getStarSystem(toUtf8(wname), true, false);
-    if (ss && currStarSystem == ss) {
-        HCURSOR hCursor = LoadCursor(NULL, IDC_WAIT);
-        HCURSOR hOldCursor = SetCursor(hCursor);
-        try {
-            utc_timer timer = 2s;
-            bool ok = Spansh::loadStarSystem(ss);
-            while (!timer.expired())
-                Sleep(250);
-            SetCursor(hOldCursor);
-            if (ok)
-                LOG_WARNING("Updated '{}' from spansh.co.uk", ss->systemName);
-            else
+    try {
+        std::wstring wname = cb_system.get_text();
+        if (wname.empty())
+            return;
+        auto ss = gal::getStarSystem(toUtf8(wname), true, false);
+        if (ss && currStarSystem == ss) {
+            HCURSOR hCursor = LoadCursor(NULL, IDC_WAIT);
+            HCURSOR hOldCursor = SetCursor(hCursor);
+            try {
+                utc_timer timer = 2s;
+                bool ok = Spansh::loadStarSystem(ss);
+                while (!timer.expired())
+                    Sleep(250);
+                SetCursor(hOldCursor);
+                if (ok)
+                    LOG_WARNING("Updated '{}' from spansh.co.uk", ss->systemName);
+                else
+                    LOG_ERROR("Cannot update '{}' from spansh.co.uk", ss->systemName);
+            } catch (...) {
                 LOG_ERROR("Cannot update '{}' from spansh.co.uk", ss->systemName);
-        } catch (...) {
-            LOG_ERROR("Cannot update '{}' from spansh.co.uk", ss->systemName);
-            SetCursor(hOldCursor);
+                SetCursor(hOldCursor);
+            }
         }
+        on_system_selected(ss);
+    } catch (...) {
+        LOG_ERROR("Error selecting star system");
     }
-    on_system_selected(ss);
     return;
 }
 

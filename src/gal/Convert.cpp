@@ -207,8 +207,15 @@ bool update_station(StarSystem* ss, db::StationJS& db_st, spEntity& st) {
         st = ss->getDock(db_st.marketId);
     if (!st)
         st = ss->getDock(db_st.name);
-    if (!st)
-        st = ss->getBodyById(db_st.bodyId);
+    if (!st) {
+        auto body = ss->getBodyById(db_st.bodyId);
+        if (body) {
+            if (isBody(body->type))
+                db_st.bodyId.reset();
+            else if (isAnySite(body->type))
+                st = body;
+        }
+    }
 
     if (!st) {
         if (!db_st.var.empty())
@@ -234,8 +241,13 @@ bool update_station(StarSystem* ss, db::StationJS& db_st, spEntity& st) {
     }
     if (db_st.bodyId.has_value() && db_st.bodyId != st->bodyId) {
         if (!st->bodyId.has_value()) {
-            st->bodyId = db_st.bodyId;
-            st->updated = db_st.updated_at;
+            if (auto body = ss->getBodyById(db_st.bodyId)) {
+                LOG_ERROR("Duplicate body id {} for for station '{}' and {} '{}' in '{}'",
+                          db_st.bodyId.val, db_st.name, enum_name(body->type), body->name, ss->systemName);
+            } else {
+                st->bodyId = db_st.bodyId;
+                st->updated = db_st.updated_at;
+            }
         } else {
             LOG_ERROR("Missmatch body id {} != {} for station '{}' in '{}'",
                       st->bodyId.val, db_st.bodyId.val, enum_name(st->type), ss->systemName);

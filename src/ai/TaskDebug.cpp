@@ -22,6 +22,8 @@ namespace ai {
 
 void TaskDebugFindAllBase::checkAndFixOCRText() {
     std::wstring dirname = L"cache/testset-edr";
+    if (std::filesystem::status(dirname).type() != std::filesystem::file_type::directory)
+        return;
 
     LOG(INFO) << "Checking OCR texts in dir: " << dirname;
     FuzzyMatch fuzzyMatch;

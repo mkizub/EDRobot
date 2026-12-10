@@ -26,7 +26,7 @@ protected:
         : Task(templ_)
         , isMarket(market)
     {}
-    void checkAndFixOCRText();
+    static void checkAndFixOCRText();
 
     const bool isMarket;
 };
