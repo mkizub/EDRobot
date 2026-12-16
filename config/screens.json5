@@ -451,7 +451,7 @@
     ],
     have: [
       { name: 'mod-main',
-        detect: { black:false, rect:[169,692,385,200] },
+        detect: { black:false, rect:[169,692,385,200], threshold: 20 },
         have: [
           { name: 'btn-play',          rect: [169,315,430,70] },
           { name: 'btn-communication', rect: [169,391,430,42] },
@@ -463,7 +463,7 @@
         ]
       },
       { name: 'mod-pause',
-        detect: { black:true, rect:[169,692,385,200] },
+        detect: { black:true, rect:[169,692,385,200], threshold: 20 },
         have: [
           { name: 'btn-play',          rect: [169,315,430,70] },
           { name: 'btn-communication', rect: [169,391,430,42] },
@@ -486,21 +486,21 @@
     ],
     have: [
       { name: 'mod-login',
-        detect: { black:false, rect:[169,538,300,400] },
+        detect: { black:false, rect:[169,538,300,400], threshold: 20 },
         have: [
-          { name: 'btn-tile-open', rect: [169,894,304,42] },
-          { name: 'btn-tile-group', rect: [489,894,304,42] },
-          { name: 'btn-tile-solo', rect: [809,894,304,42] },
-          { name: 'btn-tile-arena', rect: [1129,894,304,42] },
-          { name: 'btn-tile-learn', rect: [1449,894,304,42] },
+          { name: 'btn-tile-open',  rect: [169,880,304,42] },
+          { name: 'btn-tile-group', rect: [489,880,304,42] },
+          { name: 'btn-tile-solo',  rect: [809,880,304,42] },
+          { name: 'btn-tile-arena', rect: [1129,880,304,42] },
+          { name: 'btn-tile-learn', rect: [1449,880,304,42] },
           { name: 'btn-exit', rect: [169,986,232,42] }
         ]
       },
       { name: 'mod-logout',
-        detect: { black:true, rect:[169,538,300,400] },
+        detect: { black:true, rect:[169,538,300,400], threshold: 20 },
         have: [
-          { name: 'btn-tile-main', rect: [648,894,304,42] },
-          { name: 'btn-tile-desktop', rect: [968,894,304,42] },
+          { name: 'btn-tile-main',    rect: [648,880,304,42] },
+          { name: 'btn-tile-desktop', rect: [968,880,304,42] },
           { name: 'btn-exit', rect: [169,986,232,42] }
         ]
       }
